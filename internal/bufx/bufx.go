@@ -6,6 +6,10 @@ func Grow(b []byte, n int) []byte {
 		copy(nb, b)
 		return nb
 	}
-	// BUG: extend into dirty capacity without zeroing
-	return b[:n]
+	// extend into existing capacity; zero the newly-exposed region so it's usable
+	out := b[:n]
+	if n > len(b) {
+		clear(out[len(b):])
+	}
+	return out
 }
