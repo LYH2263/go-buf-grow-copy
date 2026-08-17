@@ -1,11 +1,18 @@
 package bufx
 
 func Grow(b []byte, n int) []byte {
-	if cap(b) < n {
-		nb := make([]byte, n)
-		copy(nb, b)
-		return nb
+	if n <= len(b) {
+		return b[:n]
 	}
-	// BUG: extend into dirty capacity without zeroing
-	return b[:n]
+	if cap(b) >= n {
+		old := len(b)
+		out := b[:n]
+		for i := old; i < n; i++ {
+			out[i] = 0
+		}
+		return out
+	}
+	out := make([]byte, n)
+	copy(out, b)
+	return out
 }
